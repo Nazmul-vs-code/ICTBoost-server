@@ -34,6 +34,52 @@ async function startServer() {
             const users = await usersCollection.find().toArray();
             res.send(users);
         });
+        // Get HTML lessons by authorEmail
+        app.get("/lesson/html", async (req, res) => {
+            try {
+                const { authorEmail } = req.query;
+                const filter = {};
+                if (authorEmail) {
+                    filter.authorEmail = authorEmail;
+                }
+                const lessons = await htmlCollection.find(filter).sort({ _id: -1 }).toArray();
+                res.status(200).send({
+                    success: true,
+                    data: lessons,
+                });
+            }
+            catch (error) {
+                console.log(error);
+                res.status(500).send({
+                    success: false,
+                    message: "Failed to fetch HTML lessons.",
+                });
+            }
+        });
+        // Get single HTML lesson by ID
+        app.get("/lesson/html/:id", async (req, res) => {
+            try {
+                const { ObjectId } = await import("mongodb");
+                const lesson = await htmlCollection.findOne({ _id: new ObjectId(req.params.id) });
+                if (!lesson) {
+                    return res.status(404).send({
+                        success: false,
+                        message: "Lesson not found.",
+                    });
+                }
+                res.status(200).send({
+                    success: true,
+                    data: lesson,
+                });
+            }
+            catch (error) {
+                console.log(error);
+                res.status(500).send({
+                    success: false,
+                    message: "Failed to fetch lesson.",
+                });
+            }
+        });
         // Html part
         app.post("/lesson/html", async (req, res) => {
             try {
